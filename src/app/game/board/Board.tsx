@@ -1,7 +1,7 @@
 "use client";
 
 import { Box } from "@mui/material";
-import Cell from "./cell";
+import Cell from "./Cell";
 import { isOwnableProperty, OwnableProperty } from "../property/OwnableProperty";
 import { Property } from "../property/Property";
 import { Player } from "../player/Player";

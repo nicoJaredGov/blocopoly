@@ -2,7 +2,7 @@
 
 import React, { useReducer } from "react";
 import { Box } from "@mui/material";
-import Board from "./board/board";
+import Board from "./board/Board";
 import { getInitialState, gameStateReducer } from "./state/gameStateReducer";
 import { getBoardConfig } from "@/app/setup/boards/boardRegistry";
 import { GameConfig } from "@/app/setup/GameConfig";
@@ -34,7 +34,7 @@ const devPlayerDTOs: Record<number, PlayerDTO> = {
         isInJail: false,
         isOnVacation: false,
         numJailFreeCards: 0,
-        boardPosition: 0,
+        boardPosition: 1,
         jailTurnsElapsed: 0,
         doublesRolled: 0,
         stage: "ROLL_DICE",
