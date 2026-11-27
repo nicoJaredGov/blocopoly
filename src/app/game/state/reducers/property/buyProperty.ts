@@ -7,10 +7,12 @@ import {
     updatedPropertyAndPlayer
 } from "../utils";
 import { isValidPropertyPurchase } from "./purchaseValidation";
+import { PlayerId } from "@/app/game/player/Player";
+import { BoardPosition } from "@/app/game/constants";
 
 export function buyProperty(
     state: GameStateDTO,
-    payload: { playerId: number; propertyPosition: number }
+    payload: { playerId: PlayerId; propertyPosition: BoardPosition }
 ): GameStateDTO {
     const { playerId, propertyPosition } = payload;
     const config = getOwnablePropertyConfig(state, propertyPosition);
@@ -29,7 +31,7 @@ export function buyProperty(
  */
 export function buyPropertyForCost(
     state: GameStateDTO,
-    playerId: number,
+    playerId: PlayerId,
     propertyConfig: OwnablePropertyConfig,
     cost: number
 ): GameStateDTO {
@@ -38,7 +40,7 @@ export function buyPropertyForCost(
         position: propertyConfig.position,
         numHouses: 0,
         isMortgaged: false,
-        owner: -1,
+        ownerId: -1,
         baseRent: propertyConfig.baseRent,
         rent: propertyConfig.baseRent,
         cost: propertyConfig.cost
@@ -57,11 +59,11 @@ export function buyPropertyForCost(
 
 function hasWholeBlockCheck(
     state: GameStateDTO,
-    propertyPosition: number,
-    playerId: number
+    propertyPosition: BoardPosition,
+    playerId: PlayerId
 ): boolean {
     const blockPositions = getBlockPropertyPositions(state, propertyPosition);
     return blockPositions.every(
-        (pos) => pos === propertyPosition || state.ownedProperties[pos]?.owner === playerId
+        (pos) => pos === propertyPosition || state.ownedProperties[pos]?.ownerId === playerId
     );
 }

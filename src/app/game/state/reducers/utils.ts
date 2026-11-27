@@ -1,4 +1,5 @@
-import { PlayerDTO } from "../../player/Player";
+import { BoardPosition } from "../../constants";
+import { PlayerDTO, PlayerId } from "../../player/Player";
 import { OwnablePropertyConfig, OwnablePropertyDTO } from "../../property/OwnableProperty";
 import { GameStateDTO } from "../GameState";
 import { getBlockPositions, getOwnableConfig } from "@/app/setup/BoardConfig";
@@ -8,14 +9,14 @@ import { getBoardConfig } from "@/app/setup/boards/boardRegistry";
  * Returns a clone of the current active player.
  */
 export function getActivePlayer(state: GameStateDTO): PlayerDTO {
-    const playerId = state.activePlayer;
+    const playerId = state.activePlayerId;
     return { ...state.players[playerId] };
 }
 
 /**
  * Returns a clone of a player by provided Id.
  */
-export function getPlayerById(state: GameStateDTO, id: number): PlayerDTO {
+export function getPlayerById(state: GameStateDTO, id: PlayerId): PlayerDTO {
     return { ...state.players[id] };
 }
 
@@ -26,7 +27,7 @@ export function getPlayerById(state: GameStateDTO, id: number): PlayerDTO {
  * Assumption 2: Players are never removed from list, only marked as bankrupt or left game.
  */
 export function getNextAvailablePlayer(state: GameStateDTO): number {
-    let nextId = state.activePlayer;
+    let nextId = state.activePlayerId;
     const totalPlayers = Object.keys(state.players).length;
 
     for (let i = 0; i < totalPlayers; i++) {
@@ -97,8 +98,8 @@ export function addOrUpdateOwnedProperty(
  */
 export function removeOwnedProperty(
     state: GameStateDTO,
-    propertyPosition: number
-): Record<number, OwnablePropertyDTO> {
+    propertyPosition: BoardPosition
+): Record<BoardPosition, OwnablePropertyDTO> {
     const { [propertyPosition]: _, ...remainingProperties } = state.ownedProperties;
     return remainingProperties;
 }
@@ -123,9 +124,9 @@ export function updatedPropertyAndPlayer(
  */
 export function getPropertiesOwnedByPlayer(
     state: GameStateDTO,
-    playerId: number
+    playerId: PlayerId
 ): OwnablePropertyDTO[] {
-    return Object.values(state.ownedProperties).filter((p) => p.owner === playerId);
+    return Object.values(state.ownedProperties).filter((p) => p.ownerId === playerId);
 }
 
 /**
@@ -133,7 +134,7 @@ export function getPropertiesOwnedByPlayer(
  */
 export function increasePlayerBalance(
     state: GameStateDTO,
-    playerId: number,
+    playerId: PlayerId,
     money: number
 ): PlayerDTO {
     const player = { ...state.players[playerId] };
@@ -146,7 +147,7 @@ export function increasePlayerBalance(
  */
 export function decreasePlayerBalance(
     state: GameStateDTO,
-    playerId: number,
+    playerId: PlayerId,
     money: number
 ): PlayerDTO {
     const player = { ...state.players[playerId] };
@@ -157,7 +158,7 @@ export function decreasePlayerBalance(
 /**
  * Returns player's balance from state.
  */
-export function getPlayerBalance(state: GameStateDTO, playerId: number): number {
+export function getPlayerBalance(state: GameStateDTO, playerId: PlayerId): number {
     return state.players[playerId].balance;
 }
 
@@ -166,7 +167,7 @@ export function getPlayerBalance(state: GameStateDTO, playerId: number): number 
  */
 export function getOtherExistingPlayers(state: GameStateDTO): PlayerDTO[] {
     return Object.values(state.players).filter(
-        (p) => p.stage !== "BANKRUPT" && p.stage !== "LEFT_GAME" && p.id !== state.activePlayer
+        (p) => p.stage !== "BANKRUPT" && p.stage !== "LEFT_GAME" && p.id !== state.activePlayerId
     );
 }
 
@@ -193,7 +194,7 @@ export const findMaxKey = (record: Record<number, number>): number | undefined =
  */
 export function getOwnablePropertyConfig(
     state: GameStateDTO,
-    position: number
+    position: BoardPosition
 ): OwnablePropertyConfig | undefined {
     return getOwnableConfig(getBoardConfig(state.boardId), position);
 }
@@ -202,6 +203,9 @@ export function getOwnablePropertyConfig(
  * Returns all board positions that share the same block as the given position,
  * resolved from the board ID stored in state.
  */
-export function getBlockPropertyPositions(state: GameStateDTO, position: number): number[] {
+export function getBlockPropertyPositions(
+    state: GameStateDTO,
+    position: BoardPosition
+): BoardPosition[] {
     return getBlockPositions(getBoardConfig(state.boardId), position);
 }

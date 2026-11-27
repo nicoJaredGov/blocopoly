@@ -13,7 +13,7 @@ export function payRent(
     property: OwnablePropertyDTO,
     rentDue: number
 ): GameStateDTO {
-    const owner = getPlayerById(state, property.owner);
+    const owner = getPlayerById(state, property.ownerId);
     const amountTransferred = Math.min(player.balance, rentDue);
 
     owner.balance += amountTransferred;

@@ -1,43 +1,38 @@
 import { GameStateDTO } from "../../GameState";
 import { getNextAvailablePlayer, getOwnablePropertyConfig } from "../utils";
-import { PlayerDTO } from "@/app/game/player/Player";
+import { PlayerDTO, PlayerId } from "@/app/game/player/Player";
 import { OwnablePropertyDTO } from "@/app/game/property/OwnableProperty";
 
-export function bankrupt(state: GameStateDTO, payload: { playerId: number }): GameStateDTO {
+export function bankrupt(state: GameStateDTO, payload: { playerId: PlayerId }): GameStateDTO {
     const { playerId } = payload;
     const bankruptPlayer = state.players[playerId];
 
-    let activePlayer = state.activePlayer;
+    let activePlayer = state.activePlayerId;
     let players = { ...state.players };
     let ownedProperties = { ...state.ownedProperties };
 
-    // Calculate liquidation value and pay due rent
     players = liquidateAndPayDueRent(state, playerId, bankruptPlayer, ownedProperties, players);
 
-    // Mark player as bankrupt
     players = {
         ...players,
         [playerId]: { ...players[playerId], stage: "BANKRUPT", balance: 0 }
     };
 
-    // Advance player if active player has bankrupted
     const advanceResult = advancePlayerIfActiveIsBankrupted(state, playerId, activePlayer, players);
     activePlayer = advanceResult.activePlayer;
     players = advanceResult.players;
 
-    // Remove all trades involving this player
-    const trades = state.trades.filter((t) => t.initiator !== playerId && t.recipient !== playerId);
+    const trades = state.trades.filter((t) => t.initiator !== playerId && t.acceptor !== playerId);
 
-    // Remove all properties owned by the bankrupt player
     ownedProperties = Object.fromEntries(
-        Object.entries(ownedProperties).filter(([_, p]) => p.owner !== playerId)
+        Object.entries(ownedProperties).filter(([_, p]) => p.ownerId !== playerId)
     );
 
     return {
         ...state,
         players,
         ownedProperties,
-        activePlayer,
+        activePlayerId: activePlayer,
         trades
     };
 }
@@ -47,11 +42,11 @@ export function bankrupt(state: GameStateDTO, payload: { playerId: number }): Ga
  */
 function advancePlayerIfActiveIsBankrupted(
     state: GameStateDTO,
-    playerId: number,
-    activePlayer: number,
-    players: Record<number, PlayerDTO>
+    playerId: PlayerId,
+    activePlayer: PlayerId,
+    players: Record<PlayerId, PlayerDTO>
 ): { activePlayer: number; players: Record<number, PlayerDTO> } {
-    if (state.activePlayer === playerId) {
+    if (state.activePlayerId === playerId) {
         const nextId = getNextAvailablePlayer(state);
         return {
             activePlayer: nextId,
@@ -70,7 +65,7 @@ function advancePlayerIfActiveIsBankrupted(
  */
 function liquidateAndPayDueRent(
     state: GameStateDTO,
-    playerId: number,
+    playerId: PlayerId,
     bankruptPlayer: PlayerDTO,
     ownedProperties: Record<number, OwnablePropertyDTO>,
     players: Record<number, PlayerDTO>
@@ -81,7 +76,7 @@ function liquidateAndPayDueRent(
         return players;
     }
 
-    const playerProperties = Object.values(ownedProperties).filter((p) => p.owner === playerId);
+    const playerProperties = Object.values(ownedProperties).filter((p) => p.ownerId === playerId);
     let liquidationValue = 0;
 
     for (const property of playerProperties) {
@@ -92,11 +87,10 @@ function liquidateAndPayDueRent(
     }
 
     const landedProperty = ownedProperties[bankruptPlayer.boardPosition];
-    if (landedProperty && landedProperty.owner !== -1) {
-        const rentRecipient = landedProperty.owner;
+    if (landedProperty && landedProperty.ownerId !== -1) {
+        const rentRecipient = landedProperty.ownerId;
         const paymentAmount = Math.min(liquidationValue, rentOwed);
 
-        // Transfer payment to the rent recipient
         return {
             ...players,
             [rentRecipient]: {

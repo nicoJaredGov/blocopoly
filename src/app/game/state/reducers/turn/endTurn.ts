@@ -12,7 +12,7 @@ export function endTurnForPlayer(state: GameStateDTO, player: PlayerDTO): GameSt
 
     return {
         ...state,
-        activePlayer: nextId,
+        activePlayerId: nextId,
         players: {
             ...state.players,
             [player.id]: { ...player, stage: "WAITING" },

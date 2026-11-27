@@ -7,7 +7,6 @@ import {
 } from "@/app/setup/BoardConfig";
 import { getBoardConfig } from "@/app/setup/boards/boardRegistry";
 import { OWNABLE_PROPERTY_TYPES, PropertyType } from "@/app/game/property/PropertyType";
-import { updatePlayerState } from "../utils";
 import { payRent } from "../payRent";
 import { resolveCard } from "./resolveCard";
 import { payBank } from "../payBank";
@@ -15,7 +14,6 @@ import { endTurnForPlayer } from "./endTurn";
 
 /**
  * Applies landing-cell effects after the player's boardPosition has been updated.
- * Handles GO_TO_JAIL, VACATION, and salary collection for passing GO.
  */
 export function resolveLanding(state: GameStateDTO, player: PlayerDTO): GameStateDTO {
     let updated = { ...state };
@@ -25,39 +23,43 @@ export function resolveLanding(state: GameStateDTO, player: PlayerDTO): GameStat
     switch (propertyType) {
         case PropertyType.GO_TO_JAIL:
             mutatePlayerToJail(player);
-            return endTurnForPlayer(updated, player);
+            break;
 
         case PropertyType.VACATION:
-            mutatePlayerOnVacation(player, state.vacationBalance);
-            updated.vacationBalance = 0;
-            return endTurnForPlayer(updated, player);
+            mutatePlayerOnVacation(player, state.vacationPot);
+            updated.vacationPot = 0;
+            break;
 
         case OWNABLE_PROPERTY_TYPES:
             const property = state.ownedProperties[player.boardPosition];
-            if (!property || property.owner === -1 || property.isMortgaged) {
+            if (!property || property.ownerId === -1 || property.isMortgaged) {
                 break;
             }
-            if (player.id !== property.owner) {
-                return payRent(updated, player, property, property.rent);
+            if (player.id !== property.ownerId) {
+                updated = payRent(updated, player, property, property.rent);
             }
             break;
 
         case PropertyType.CHANCE:
             const chanceCard = getRandomChanceCard(boardConfig);
-            return resolveCard(chanceCard.type, chanceCard.data, updated);
+            updated = resolveCard(chanceCard.type, chanceCard.data, updated);
+            break;
 
         case PropertyType.COMMUNITY_CHEST:
             const communityChestCard = getRandomCommunityChestCard(boardConfig);
-            return resolveCard(communityChestCard.type, communityChestCard.data, updated);
+            updated = resolveCard(communityChestCard.type, communityChestCard.data, updated);
+            break;
 
         case PropertyType.INCOME_TAX:
             const incomeTax = Math.round(player.balance * state.incomeTaxRate);
-            return payBank(updated, player, incomeTax);
+            updated = payBank(updated, player, incomeTax);
+            break;
 
         case PropertyType.WEALTH_TAX:
             const wealthTax = Math.round(player.balance * state.wealthTaxRate);
-            return payBank(updated, player, wealthTax);
+            updated = payBank(updated, player, wealthTax);
+            break;
     }
 
-    return updatePlayerState(updated, player);
+    return endTurnForPlayer(updated, player);
 }

@@ -1,14 +1,15 @@
+import { BoardPosition } from "../constants";
+
 /**
  * Represents a pending trade proposal between two players.
  */
 export interface Trade {
     id: number;
     initiator: number;
-    recipient: number;
-    /** Board positions of properties the initiator is offering */
-    initiatorTradeIns: number[];
+    acceptor: number;
+    initiatorTradeIns: BoardPosition[];
     initiatorCashOffer: number;
-    /** Board positions of properties the recipient is offering */
-    recipientTradeIns: number[];
-    recipientCashOffer: number;
+    acceptorTradeIns: BoardPosition[];
+    acceptorCashOffer: number;
+    //TODO: trade get out of jail free cards
 }

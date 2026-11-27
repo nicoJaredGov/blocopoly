@@ -47,8 +47,8 @@ export default function Board({ board, blockColors, players = {} }: BoardProps) 
                     : undefined;
                 const occupants = occupantsByPosition[property.position] ?? [];
                 const ownerColour =
-                    isOwnableProperty(property) && property.owner !== -1
-                        ? players[property.owner]?.colour
+                    isOwnableProperty(property) && property.ownerId !== -1
+                        ? players[property.ownerId]?.colour
                         : undefined;
 
                 return (

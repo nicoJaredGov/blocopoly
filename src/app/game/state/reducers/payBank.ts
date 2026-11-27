@@ -8,7 +8,7 @@ import { updatePlayerState } from "./utils";
  */
 export function payBank(state: GameStateDTO, player: PlayerDTO, amount: number): GameStateDTO {
     const amountTransferred = Math.min(player.balance, amount);
-    state.vacationBalance += amountTransferred;
+    state.vacationPot += amountTransferred;
     player.balance -= amountTransferred;
 
     return updatePlayerState(state, player);

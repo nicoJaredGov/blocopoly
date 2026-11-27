@@ -7,10 +7,12 @@ import {
 } from "../utils";
 import { isValidPropertySale } from "./saleValidation";
 import { payRent } from "../payRent";
+import { PlayerId } from "@/app/game/player/Player";
+import { BoardPosition } from "@/app/game/constants";
 
 export function sellProperty(
     state: GameStateDTO,
-    payload: { playerId: number; propertyPosition: number }
+    payload: { playerId: PlayerId; propertyPosition: BoardPosition }
 ): GameStateDTO {
     const { playerId, propertyPosition } = payload;
     const existing = state.ownedProperties[propertyPosition];

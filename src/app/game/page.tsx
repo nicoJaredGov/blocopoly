@@ -80,12 +80,11 @@ const devPlayerDTOs: Record<number, PlayerDTO> = {
 
 const devInitialState = getInitialState(devPlayerDTOs, devGameConfig);
 
-// Temporary: seed a couple of owned properties so building trays are visible in dev.
-// Tel Aviv (pos 1): 2 houses. Pretoria (pos 39): hotel (numHouses = 5).
+// Temporary: seed a couple of owned properties so building trays are visible in dev
 devInitialState.ownedProperties = {
     1: {
         position: 1,
-        owner: 0,
+        ownerId: 0,
         numHouses: 2,
         isMortgaged: false,
         baseRent: 10,
@@ -94,7 +93,7 @@ devInitialState.ownedProperties = {
     },
     39: {
         position: 39,
-        owner: 1,
+        ownerId: 1,
         numHouses: 5,
         isMortgaged: false,
         baseRent: 90,
@@ -103,7 +102,7 @@ devInitialState.ownedProperties = {
     },
     11: {
         position: 11,
-        owner: 2,
+        ownerId: 2,
         numHouses: 4,
         isMortgaged: false,
         baseRent: 30,

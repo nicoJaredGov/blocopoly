@@ -30,11 +30,10 @@ export function rollDice(state: GameStateDTO): GameStateDTO {
 
 /**
  * Handles the roll when the active player previously landed on Vacation.
- * The vacation turn is simply skipped; the player returns to a normal roll_dice stage.
  */
 function handleVacationRoll(state: GameStateDTO, player: PlayerDTO): GameStateDTO {
     player.isOnVacation = false;
-    return updatePlayerState(state, player);
+    return endTurnForPlayer(state, player);
 }
 
 /**
@@ -89,10 +88,6 @@ function handleNormalRoll(state: GameStateDTO, player: PlayerDTO): GameStateDTO 
     return releaseAndMove(state, player, elapsed);
 }
 
-function advancePlayer(player: PlayerDTO, elapsed: number): void {
-    player.boardPosition = (player.boardPosition + elapsed) % NUM_BOARD_POSITIONS;
-}
-
 function releaseAndMove(state: GameStateDTO, player: PlayerDTO, elapsed: number): GameStateDTO {
     const prevPosition = player.boardPosition;
     advancePlayer(player, elapsed);
@@ -102,6 +97,10 @@ function releaseAndMove(state: GameStateDTO, player: PlayerDTO, elapsed: number)
     }
 
     return resolveLanding(state, player);
+}
+
+function advancePlayer(player: PlayerDTO, elapsed: number): void {
+    player.boardPosition = (player.boardPosition + elapsed) % NUM_BOARD_POSITIONS;
 }
 
 function shouldCollectSalary(

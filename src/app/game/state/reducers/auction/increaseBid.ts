@@ -1,10 +1,11 @@
 import { BidType, BidTypeValue } from "@/app/game/auction/BidType";
 import { GameStateDTO } from "../../GameState";
 import { getPlayerBalance } from "../utils";
+import { PlayerId } from "@/app/game/player/Player";
 
 export function increaseBid(
     state: GameStateDTO,
-    payload: { playerId: number; bidType: BidTypeValue }
+    payload: { playerId: PlayerId; bidType: BidTypeValue }
 ): GameStateDTO {
     const { playerId, bidType } = payload;
     if (state.stage !== "AUCTION" || !state.auction) return state;

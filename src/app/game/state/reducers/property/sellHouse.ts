@@ -7,10 +7,12 @@ import {
     updatedPropertyAndPlayer
 } from "../utils";
 import { payRent } from "../payRent";
+import { PlayerId } from "@/app/game/player/Player";
+import { BoardPosition } from "@/app/game/constants";
 
 export function sellHouse(
     state: GameStateDTO,
-    payload: { playerId: number; propertyPosition: number }
+    payload: { playerId: PlayerId; propertyPosition: BoardPosition }
 ): GameStateDTO {
     const { playerId, propertyPosition } = payload;
     const existing = state.ownedProperties[propertyPosition];
@@ -37,12 +39,12 @@ export function sellHouse(
 function isValidSell(
     state: GameStateDTO,
     existing: OwnablePropertyDTO | undefined,
-    playerId: number,
-    propertyPosition: number
+    playerId: PlayerId,
+    propertyPosition: BoardPosition
 ): boolean {
     // Property must exist and be owned by this player
     if (!existing) return false;
-    if (existing.owner !== playerId) return false;
+    if (existing.ownerId !== playerId) return false;
 
     // Must have at least one house to sell
     if (existing.numHouses === 0) return false;

@@ -28,12 +28,12 @@ export function getInitialState(
 ): GameStateDTO {
     return {
         ...config,
-        activePlayer: 0,
+        activePlayerId: 0,
         players,
         ownedProperties: {},
         trades: [],
         stage: "NORMAL",
-        vacationBalance: 0,
+        vacationPot: 0,
         auction: null
     };
 }

@@ -1,3 +1,4 @@
+import { PlayerId } from "@/app/game/player/Player";
 import { GameStateDTO } from "../../GameState";
 import {
     getOwnablePropertyConfig,
@@ -5,10 +6,11 @@ import {
     updatedPropertyAndPlayer
 } from "../utils";
 import { isValidPropertyPurchase } from "./purchaseValidation";
+import { BoardPosition } from "@/app/game/constants";
 
 export function unmortgageProperty(
     state: GameStateDTO,
-    payload: { playerId: number; propertyPosition: number }
+    payload: { playerId: PlayerId; propertyPosition: BoardPosition }
 ): GameStateDTO {
     const { playerId, propertyPosition } = payload;
     const existing = state.ownedProperties[propertyPosition];

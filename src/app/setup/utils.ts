@@ -2,10 +2,12 @@ import { Card, CardData, CardTypeValue } from "../game/cards";
 import { OwnablePropertyConfig } from "../game/property/OwnableProperty";
 import { Property } from "../game/property/Property";
 
+/** Constructor for card configuration. */
 export function card(id: number, type: CardTypeValue, data: CardData, description: string): Card {
     return { id, type, data, description };
 }
 
+/** Constructor for unowned properties. */
 export function prop(
     row: number,
     col: number,
@@ -16,6 +18,7 @@ export function prop(
     return { row, col, position, name, type };
 }
 
+/** Constructor for owned properties. */
 export function owned(
     row: number,
     col: number,

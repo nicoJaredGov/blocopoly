@@ -3,11 +3,9 @@ import { customBoard } from "./customBoard";
 
 /**
  * All available board variants keyed by their stable ID.
- * Add new boards here — the ID is what gets persisted in game config,
- * never the full BoardConfig object.
  */
 const registry: Record<string, BoardConfig> = {
-    custom: customBoard,
+    custom: customBoard
 };
 
 /** All board IDs that can be selected in setup. */
@@ -20,8 +18,7 @@ export const availableBoards: { id: BoardId; name: string }[] = Object.entries(r
 
 /**
  * Resolves a board ID to its full static config.
- * Throws if the ID is unknown — this should never happen at runtime
- * since only registered IDs are ever persisted.
+ * Throws if the ID is unknown.
  */
 export function getBoardConfig(id: BoardId): BoardConfig {
     const config = registry[id];

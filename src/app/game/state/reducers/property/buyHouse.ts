@@ -7,13 +7,17 @@ import {
     getPlayerBalance,
     updatedPropertyAndPlayer
 } from "../utils";
+import { BoardPosition } from "@/app/game/constants";
 
-export function buyHouse(state: GameStateDTO, payload: { propertyPosition: number }): GameStateDTO {
+export function buyHouse(
+    state: GameStateDTO,
+    payload: { propertyPosition: BoardPosition }
+): GameStateDTO {
     const { propertyPosition } = payload;
     const config = getOwnablePropertyConfig(state, propertyPosition);
     if (!config) return state;
 
-    const playerId = state.activePlayer;
+    const playerId = state.activePlayerId;
     const existing = state.ownedProperties[propertyPosition];
 
     if (!isValidPurchase(state, existing, config.cost, propertyPosition)) {
@@ -30,13 +34,13 @@ function isValidPurchase(
     state: GameStateDTO,
     existing: OwnablePropertyDTO,
     cost: number,
-    propertyPosition: number
+    propertyPosition: BoardPosition
 ): boolean {
     if (!existing) return false;
-    if (existing.owner !== state.activePlayer) return false;
+    if (existing.ownerId !== state.activePlayerId) return false;
 
     // Validate player can afford house
-    const balance = getPlayerBalance(state, state.activePlayer);
+    const balance = getPlayerBalance(state, state.activePlayerId);
     if (balance < cost) return false; // TODO need to figure out house pricing
 
     // Must have less than maximum number of houses

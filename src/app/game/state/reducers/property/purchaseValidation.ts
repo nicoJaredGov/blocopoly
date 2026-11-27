@@ -1,18 +1,20 @@
+import { PlayerId } from "@/app/game/player/Player";
 import { GameStateDTO } from "../../GameState";
 import { getPlayerBalance } from "../utils";
+import { BoardPosition } from "@/app/game/constants";
 
 /**
  * Validates the purchase (or unmortgage) of a property.
  */
 export function isValidPropertyPurchase(
     state: GameStateDTO,
-    playerId: number,
-    propertyPosition: number,
+    playerId: PlayerId,
+    propertyPosition: BoardPosition,
     cost: number
 ): boolean {
     // Property must not be owned by anyone else
     const property = state.ownedProperties[propertyPosition];
-    if (property && property.owner !== playerId) return false;
+    if (property && property.ownerId !== playerId) return false;
 
     // Player must be able to afford the property
     const balance = getPlayerBalance(state, playerId);

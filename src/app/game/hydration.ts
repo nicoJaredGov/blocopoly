@@ -62,7 +62,7 @@ export function toGameStateVM(
 
     return {
         ...state,
-        currentPlayer,
+        localPlayerId: currentPlayer,
         players,
         board
     };

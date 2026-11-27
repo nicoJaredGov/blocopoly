@@ -1,17 +1,19 @@
-import { JAIL_POSITION } from "../constants";
+import { BoardPosition, JAIL_POSITION } from "../constants";
 import { PlayerStage } from "./PlayerStage";
+
+export type PlayerId = number;
 
 /**
  * Serialized player state — only mutable fields sent over the wire.
  */
 export interface PlayerDTO {
-    id: number;
+    id: PlayerId;
     balance: number;
     isInJail: boolean;
     isOnVacation: boolean;
     /** Number of Get-out-of-jail-free cards */
     numJailFreeCards: number;
-    boardPosition: number;
+    boardPosition: BoardPosition;
     /** Counts consecutive turns spent in jail; resets on release */
     jailTurnsElapsed: number;
     /** Number of consecutive times a double has been rolled */
@@ -22,13 +24,11 @@ export interface PlayerDTO {
 
 /**
  * Static display config for a player, provided at session start (lobby/game setup).
- * isHost is on PlayerDTO since the server needs it for authority checks.
  */
 export type PlayerConfig = Pick<Player, "id" | "name" | "piece" | "colour">;
 
 /**
- * Client-side view model — merges serialized Player state with static
- * config loaded once at session start (e.g. from lobby/game setup).
+ * Client-side view model
  */
 export interface Player extends PlayerDTO {
     name: string;
